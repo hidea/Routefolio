@@ -124,6 +124,7 @@ const ja = {
   "Direction of travel": "進行方向",
   "Elevation on profile point labels": "標高ラベルに標高を表示",
   "Elevation on start/end labels": "開始・終了地点ラベルに標高を表示",
+  "Distance & elevation gain": "距離・獲得標高",
   "Start/end datetime": "開始・終了日時",
   "Anti-aliasing": "アンチエイリアス",
   "Routefolio credit": "Routefolio表記",

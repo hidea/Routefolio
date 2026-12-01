@@ -14,7 +14,7 @@ const ids = [
   "route-scale", "map-intensity", "route-offset-x", "route-offset-y",
   "map-style", "color-mode", "route-color",
   "arrow-style", "arrow-count", "arrow-placement", "arrow-interval", "arrow-same-as-route", "arrow-color",
-  "elevation-threshold", "time-zone", "show-profile", "show-profile-elevation", "show-endpoint-elevation", "show-datetime",
+  "elevation-threshold", "time-zone", "show-profile", "show-profile-elevation", "show-endpoint-elevation", "show-metrics", "show-datetime",
   "show-map", "show-route", "show-arrows", "show-watermark", "antialias", "start-label-position", "finish-label-position",
   "start-label-offset-x", "start-label-offset-y", "finish-label-offset-x", "finish-label-offset-y",
   "meta-position", "profile-position"
@@ -99,6 +99,7 @@ const state = () => {
     showProfile: $("show-profile").checked,
     showProfileElevation: $("show-profile-elevation").checked,
     showEndpointElevation: $("show-endpoint-elevation").checked,
+    showMetrics: $("show-metrics").checked,
     showDatetime: $("show-datetime").checked,
     antialias: $("antialias").checked,
     previewScale: clamp(Number($("preview-scale").value), 1, 300),
@@ -896,13 +897,13 @@ async function generateSvg(data, s, renderData = data) {
   } else if (s.showDatetime && data.endTime) {
     dateLines.push(`${t("Finish")} ${formatGpxTime(data.endTime, endTimeZone)}`);
   }
-  const metricLineCount = s.showRoute ? 1 : 0;
+  const metricLineCount = s.showRoute && s.showMetrics ? 1 : 0;
   const info = infoBlockPosition(s.metaPosition, w, h, margin, infoFs, metricLineCount + dateLines.length);
   info.x += s.infoOffsetXMm * pxPerMm;
   info.titleY += s.infoOffsetYMm * pxPerMm;
   info.metaY += s.infoOffsetYMm * pxPerMm;
   const distanceValue = (data.totalDistance / 1000).toFixed(1);
-  const metricText = !s.showRoute ? "" : `<text x="${info.x}" y="${info.metaY}" font-size="${infoFs * .42}" font-weight="700" stroke-width="${infoFs * .18}">
+  const metricText = !metricLineCount ? "" : `<text x="${info.x}" y="${info.metaY}" font-size="${infoFs * .42}" font-weight="700" stroke-width="${infoFs * .18}">
     ${esc(t("Distance"))} <tspan font-size="${infoFs * .66}" font-weight="800">${distanceValue}</tspan> <tspan>km</tspan>${ascentM === null ? "" : `  ${esc(t("Elevation gain"))} <tspan font-size="${infoFs * .66}" font-weight="800">${ascentM.toLocaleString("ja-JP")}</tspan> <tspan>m</tspan>`}
   </text>`;
   const dateTexts = dateLines.map((line, index) =>
@@ -2960,7 +2961,7 @@ const layoutSettingKeys = [
   "routeScale", "mapIntensity", "routeOffsetXMm", "routeOffsetYMm", "elevationThreshold",
   "mapStyle", "colorMode", "routeColor", "routeCasing", "routeCasingColor",
   "arrowStyle", "arrowCount", "arrowPlacement", "arrowIntervalMm", "arrowSameAsRoute", "arrowColor",
-  "showProfile", "showProfileElevation", "showEndpointElevation", "showMap", "showRoute", "showArrows", "showWatermark", "showDatetime",
+  "showProfile", "showProfileElevation", "showEndpointElevation", "showMap", "showRoute", "showArrows", "showWatermark", "showMetrics", "showDatetime",
   "antialias", "metaPosition", "profilePosition", "previewScale"
 ];
 const layoutControlMap = {
@@ -2981,7 +2982,7 @@ const layoutControlMap = {
   elevationThreshold: "elevation-threshold", showProfile: "show-profile",
   showProfileElevation: "show-profile-elevation",
   showEndpointElevation: "show-endpoint-elevation",
-  showMap: "show-map", showRoute: "show-route", showArrows: "show-arrows", showWatermark: "show-watermark", showDatetime: "show-datetime",
+  showMap: "show-map", showRoute: "show-route", showArrows: "show-arrows", showWatermark: "show-watermark", showMetrics: "show-metrics", showDatetime: "show-datetime",
   antialias: "antialias", metaPosition: "meta-position",
   profilePosition: "profile-position", previewScale: "preview-scale"
 };
@@ -3044,7 +3045,7 @@ $("settings-file").addEventListener("change", async (event) => {
       elevationThreshold: "elevation-threshold", timeZone: "time-zone", showProfile: "show-profile",
       showProfileElevation: "show-profile-elevation",
       showEndpointElevation: "show-endpoint-elevation",
-      showMap: "show-map", showRoute: "show-route", showArrows: "show-arrows", showWatermark: "show-watermark", showDatetime: "show-datetime",
+      showMap: "show-map", showRoute: "show-route", showArrows: "show-arrows", showWatermark: "show-watermark", showMetrics: "show-metrics", showDatetime: "show-datetime",
       antialias: "antialias", previewScale: "preview-scale",
       startLabelPosition: "start-label-position", finishLabelPosition: "finish-label-position",
       startLabelOffsetXMm: "start-label-offset-x", startLabelOffsetYMm: "start-label-offset-y",
